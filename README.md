@@ -10,9 +10,9 @@
 
 | Name | Role |
 |---|---|
-| TEAM_MEMBER_NAME | Solo builder: idea, game design and art direction, testnet wallets and payments, play-testing |
+| Arman | Solo builder: idea, game design and art direction, testnet wallets and payments, play-testing |
 
-**AI disclosure.** Most of the code was written with Claude Code (Anthropic) under the author's direction. The hand and room artwork was generated with AI image tools from the author's prompts. The author chose the product, set up the testnet wallets, made every testnet payment and play-tested every flow.
+**AI disclosure.** Most of the code was written with Claude Code (Anthropic) under the author's direction. The hand and room artwork was generated with Google Gemini from the author's prompts. The author chose the product, set up the testnet wallets, made every testnet payment and play-tested every flow.
 
 **Built during the event.** Everything in this repository was built during Build Weekend (19–20 December 2026). Reused, not written by us: [zingolib](https://github.com/zingolabs/zingolib) (built unchanged into `zingolib-cli`), Express and qrcode from npm.
 
