@@ -32,7 +32,14 @@ const TOKEN = localStorage.getItem('zrps:token') || (() => {
 
 // ---------- hands ----------
 let META = {};
-const metaReady = fetch('/img/hands/meta.json').then(r => r.json()).then(m => { META = m; });
+// Preload every hand so size and picture always change together (no stretched frame while an image loads).
+const IMG = {};
+const metaReady = fetch('/img/hands/meta.json').then(r => r.json()).then(m => {
+  META = m;
+  return Promise.all(Object.keys(m).map(n => new Promise(ok => {
+    const i = new Image(); i.onload = i.onerror = ok; i.src = `/img/hands/${n}.png`; IMG[n] = i;
+  })));
+});
 
 // side: 'l' (orange, player 1) | 'r' (blue, player 2); state: away | ready | shake | show
 // Each player sees themself on the LEFT: for player 2 the room is mirrored (blue on the left).
@@ -42,13 +49,13 @@ const colorOf = side => ((side === 'l') !== FLIP ? 'orange' : 'blue');
 function setHand(side, move, state, { ghost = false, lost = false } = {}) {
   const color = colorOf(side), mirrored = (color === 'orange') !== (side === 'l');
   const el = H[side], name = `${color}_${move}${mirrored ? '_m' : ''}`, m = META[name];
+  const src = `/img/hands/${name}.png`;
+  if (!el.src.endsWith(src)) el.src = IMG[name]?.src || src; // already decoded, swaps in the same frame
   if (m) {
     const k = ARM_T / m.armT; // vh per source pixel
     el.style.height = `${m.h * k}vh`;
     el.style.top = `calc(${ARM_Y}vh - ${m.armY * k}vh)`;
   }
-  const src = `/img/hands/${name}.png`;
-  if (!el.src.endsWith(src)) el.src = src;
   el.className = `hand ${side} ${state}${ghost ? ' ghost' : ''}${lost ? ' lost' : ''}`;
 }
 
