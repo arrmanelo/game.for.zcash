@@ -1,26 +1,29 @@
 import express from 'express';
 import QRCode from 'qrcode';
 import { randomBytes } from 'node:crypto';
+import { pathToFileURL } from 'node:url';
 import { commitMemo, parseCommitMemo, verifyReveal, winner, zip321, MOVES } from './lib/commit.js';
-import * as chain from './lib/chain.js';
+import * as zingo from './lib/chain.js';
 
 const PORT = process.env.PORT || 3000;
 const COMMIT_AMOUNT = process.env.COMMIT_AMOUNT || '0.0001';
 const POLL_MS = Number(process.env.POLL_MS || 20000);
 const EXPLORER = 'https://testnet.zcashexplorer.app/transactions/';
 
+// token: random secret of the browser holding this seat. pending: the commitment that browser asked to pay for.
+const emptyPlayer = () => ({ token: null, pending: null, commit: null, commitTxid: null, move: null, revealed: false, cheatAttempts: [] });
+const validToken = t => typeof t === 'string' && /^[0-9a-f]{32,64}$/.test(t);
+const owns = (s, token) => validToken(token) && s.token === token;
+
+// chain is injectable so tests can feed memos without a real wallet.
+export function createApp({ chain = zingo, address = process.env.GAME_ADDRESS || null } = {}) {
 const app = express();
 app.use(express.json());
 app.use(express.static('public'));
 
 const games = new Map(); // id -> { id, created, players: { '1': {...}, '2': {...} } }
-let GAME_ADDRESS = process.env.GAME_ADDRESS || null;
+let GAME_ADDRESS = address;
 let lastSync = null, lastSyncError = null;
-
-// token: random secret of the browser holding this seat. pending: the commitment that browser asked to pay for.
-const emptyPlayer = () => ({ token: null, pending: null, commit: null, commitTxid: null, move: null, revealed: false, cheatAttempts: [] });
-const validToken = t => typeof t === 'string' && /^[0-9a-f]{32,64}$/.test(t);
-const owns = (s, token) => validToken(token) && s.token === token;
 
 function publicGame(g) {
   const out = { id: g.id, players: {}, result: null, address: GAME_ADDRESS, lastSync, lastSyncError };
@@ -143,12 +146,23 @@ app.get('/api/qr', async (req, res) => {
 
 app.get('/api/status', (req, res) => res.json({ address: GAME_ADDRESS, lastSync, lastSyncError }));
 
-app.listen(PORT, async () => {
-  console.log(`http://localhost:${PORT}`);
+async function loadAddress() {
   if (!GAME_ADDRESS) {
     try { GAME_ADDRESS = await chain.gameAddress(); } catch (e) { console.error('game address:', e.message); }
   }
-  console.log('game address:', GAME_ADDRESS);
-  const loop = async () => { await syncChain(); setTimeout(loop, POLL_MS); };
-  loop();
-});
+  return GAME_ADDRESS;
+}
+
+return { app, syncChain, loadAddress };
+}
+
+// Start the server only when run directly (not when imported by tests).
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const { app, syncChain, loadAddress } = createApp();
+  app.listen(PORT, async () => {
+    console.log(`http://localhost:${PORT}`);
+    console.log('game address:', await loadAddress());
+    const loop = async () => { await syncChain(); setTimeout(loop, POLL_MS); };
+    loop();
+  });
+}

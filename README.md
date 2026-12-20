@@ -7,7 +7,7 @@
 
 ![Category](https://img.shields.io/badge/Category-V%20·%20Games%20%26%20Entertainment-f4b223)
 ![Network](https://img.shields.io/badge/Network-Zcash%20testnet-ff7a1a)
-![Tests](https://img.shields.io/badge/tests-6%20passing-2ea44f)
+![Tests](https://img.shields.io/badge/tests-16%20passing-2ea44f)
 ![Event](https://img.shields.io/badge/Zcash%20Build%20Weekend-2026-3aa6e8)
 
 ![Game screen: orange wins with scissors against paper](docs/win.jpg)
@@ -162,7 +162,7 @@ npm start          # http://localhost:3000
 ## 6. Testing
 
 ```bash
-npm test           # 6 unit tests: commitment, memo parsing, reveal check, winner, ZIP-321 URI
+npm test           # 16 tests, no wallet or network needed
 ```
 
 **✅ Played on Zcash testnet** between two browsers, paid from Zingo PC:
@@ -172,7 +172,10 @@ npm test           # 6 unit tests: commitment, memo parsing, reveal check, winne
 | `3f90e7a0` | `8b132234d5d9ef9c0dc51bcda2ed52cdba489f87fd980de2a006bde448b31ba7` | `d8369973708688c782198432cefe37cbc3c8f8e04719e39076fd5e75b47d3d37` | Scissors beat Paper |
 | `7e9a1554` | `b4c874a3c861bff466044535b2f440ca3273cf34b577e3d80f2ca76f173006c0` | `ad76deea99f7fc65b0dce69db0d2abc069e11c6ea47d14e6d46169c4094a5582` | Scissors beat Paper, **2 cheat attempts rejected** |
 
-**✅ Seat protection checked through the API:** creator → seat 1, first invitee → seat 2, a third browser → HTTP 409, a foreign token paying for seat 2 → HTTP 403.
+| Suite | What it proves |
+|---|---|
+| `test/commit.test.js` (6) | Commitment, memo format, reveal check, winner rules, ZIP-321 URI |
+| `test/server.test.js` (10) | The whole game over HTTP against a fake chain: a third browser can't take a seat (409); nobody can pay for or reveal someone else's seat (403); a stranger's memo for a seat is ignored; a locked move can't be replaced; nobody reveals before both moves are on-chain; a changed move or wrong salt is rejected and recorded as cheating; honest reveals decide the winner and the published reveals recompute to the on-chain hashes |
 
 ## 7. Project Limitations
 
@@ -196,4 +199,4 @@ npm test           # 6 unit tests: commitment, memo parsing, reveal check, winne
 | [`public/app.js`](public/app.js) | Full-screen game UI. Computes the commitment in the browser |
 | [`public/verify.html`](public/verify.html) | Public verifier; recomputes everything client-side |
 | [`docker/Dockerfile`](docker/Dockerfile) | Builds `zingolib-cli` from the zingolib source |
-| [`test/`](test/) | Unit tests |
+| [`test/`](test/) | Unit tests and server tests with a fake chain |
