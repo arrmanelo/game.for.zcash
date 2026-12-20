@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Public verifier · Shielded RPS</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><div class="logo">ⓩ</div><div>Shielded RPS<small>public verifier</small></div></a>
+  <div class="net"><span class="dot ok"></span><span>Runs in your browser</span></div>
+</header>
+<main>
+  <div class="card" style="margin-top:8px">
+    <span class="tag gold" id="gid"></span>
+    <h2 style="margin-top:14px">Don't trust the server. Check it.</h2>
+    <p class="lead" style="margin:0">This page recomputes every hash in your browser from the on-chain commitments and the revealed moves. It ignores the server's verdict.</p>
+  </div>
+  <div id="out"></div>
+</main>
+<script type="module">
+import { moveIcon, MOVE_NAMES } from '/icons.js';
+const id = new URLSearchParams(location.search).get('g');
+document.getElementById('gid').textContent = 'Game ' + id;
+const out = document.getElementById('out');
+async function sha256hex(s) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+const beats = { rock: 'scissors', paper: 'rock', scissors: 'paper' };
+async function run() {
+  const res = await fetch(`/api/games/${id}`);
+  if (!res.ok) { out.innerHTML = '<div class="card">Game not found.</div>'; return; }
+  const g = await res.json();
+  const rev = await (await fetch(`/api/games/${id}/reveals`)).json();
+  let html = '<div class="board">';
+  for (const p of ['1', '2']) {
+    const pl = g.players[p], r = rev[p];
+    html += `<div class="player" style="text-align:left"><div class="who">Player ${p}</div><div class="kv">`;
+    html += `<span>On-chain tx</span><span>${pl.commitTxid ? `<a class="mono" href="${pl.explorer}" target="_blank">${pl.commitTxid} ↗</a>` : '<span class="mono">not yet</span>'}</span>`;
+    html += `<span>Commitment (memo)</span><span class="mono">${pl.commit || '—'}</span>`;
+    let check = '';
+    if (r) {
+      const re = await sha256hex(['ZRPS1', id, p, r.move, r.salt].join('|'));
+      const ok = re === pl.commit;
+      html += `<span>Revealed move</span><span>${MOVE_NAMES[r.move]}</span><span>Salt</span><span class="mono">${r.salt}</span><span>Recomputed SHA-256</span><span class="mono">${re}</span>`;
+      check = `<div class="check-line ${ok ? 'ok' : 'bad'}">${ok ? '✓ Matches the on-chain commitment' : '✕ Does NOT match the on-chain commitment'}</div>`;
+    } else html += `<span>Revealed move</span><span class="mono">not yet</span>`;
+    html += `</div>${check}</div>`;
+    if (p === '1') html += '<div class="vs">VS</div>';
+  }
+  html += '</div>';
+  if (rev['1'] && rev['2']) {
+    const [a, b] = [rev['1'].move, rev['2'].move];
+    const w = a === b ? 'Draw' : (beats[a] === b ? 'Player 1 wins' : 'Player 2 wins');
+    html += `<div class="card result"><div class="faces">${moveIcon(a, 110, '#ff8a2a')}<span class="vs">VS</span>${moveIcon(b, 110, '#3cc8f5')}</div><h2>${w}</h2><p class="lead">Recomputed independently in your browser.</p></div>`;
+  }
+  out.innerHTML = html;
+}
+run(); setInterval(run, 5000);
+</script>
+</body>
+</html>

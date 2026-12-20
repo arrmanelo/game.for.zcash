@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shielded Rock Paper Scissors — Zcash</title>
+<link rel="stylesheet" href="/game.css">
+</head>
+<body>
+<div id="stage">
+  <div class="bgwin o"></div><div class="bgwin b"></div>
+  <div class="score l">0</div><div class="score r">0</div>
+  <div class="who l"></div><div class="who r"></div>
+  <div class="tick l">✓</div><div class="tick r">✓</div>
+  <img class="hand l away" alt=""><img class="hand r away" alt="">
+  <button class="pick" data-m="scissors" title="Scissors (J)"></button>
+  <button class="pick" data-m="paper" title="Paper (K)"></button>
+  <button class="pick" data-m="rock" title="Rock (L)"></button>
+  <div id="hud" class="hud"></div>
+  <div id="layer"></div>
+</div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

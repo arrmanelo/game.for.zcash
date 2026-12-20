@@ -1,0 +1,74 @@
+{
+ "blue_paper": {
+  "w": 945,
+  "h": 693,
+  "armY": 369.5,
+  "armT": 143
+ },
+ "blue_rock": {
+  "w": 795,
+  "h": 276,
+  "armY": 175.0,
+  "armT": 122
+ },
+ "blue_scissors": {
+  "w": 970,
+  "h": 453,
+  "armY": 244.0,
+  "armT": 144
+ },
+ "orange_paper": {
+  "w": 941,
+  "h": 530,
+  "armY": 280.5,
+  "armT": 115
+ },
+ "orange_rock": {
+  "w": 762,
+  "h": 383,
+  "armY": 210.5,
+  "armT": 141
+ },
+ "orange_scissors": {
+  "w": 959,
+  "h": 455,
+  "armY": 275.0,
+  "armT": 146
+ },
+ "blue_paper_m": {
+  "w": 945,
+  "h": 693,
+  "armY": 369.5,
+  "armT": 143
+ },
+ "blue_rock_m": {
+  "w": 795,
+  "h": 276,
+  "armY": 175.0,
+  "armT": 122
+ },
+ "blue_scissors_m": {
+  "w": 970,
+  "h": 453,
+  "armY": 244.0,
+  "armT": 144
+ },
+ "orange_paper_m": {
+  "w": 941,
+  "h": 530,
+  "armY": 280.5,
+  "armT": 115
+ },
+ "orange_rock_m": {
+  "w": 762,
+  "h": 383,
+  "armY": 210.5,
+  "armT": 141
+ },
+ "orange_scissors_m": {
+  "w": 959,
+  "h": 455,
+  "armY": 275.0,
+  "armT": 146
+ }
+}
